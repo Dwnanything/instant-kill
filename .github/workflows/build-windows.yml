@@ -1,0 +1,32 @@
+name: Build Windows x64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Windows x64
+        run: dotnet publish InstantKill.csproj -c Release -r win-x64 --self-contained false -p:Platform=x64 -o artifacts/InstantKill-win-x64
+
+      - name: Upload Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InstantKill-win-x64
+          path: artifacts/InstantKill-win-x64/
+          if-no-files-found: error
+          retention-days: 30
